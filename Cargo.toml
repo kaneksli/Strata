@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/core", "crates/devices", "crates/hid"]
+members = ["crates/core", "crates/devices", "crates/hid", "crates/platform"]
 # Следующие этапы добавят: crates/platform-windows, crates/macros, crates/analytics, src-tauri
 
 [workspace.package]

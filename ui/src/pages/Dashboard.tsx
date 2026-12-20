@@ -1,5 +1,6 @@
 import { layerColor } from "../bindings";
 import { DeviceList } from "../components/DeviceList";
+import { EnginePanel } from "../components/EnginePanel";
 import { PageHead, Section } from "../components/ui";
 import { useStore } from "../store";
 
@@ -16,7 +17,10 @@ export default function Dashboard() {
   return (
     <>
       <PageHead a="Панель" b="управления" />
-      <Section n={1} title="Профиль">
+      <Section n={1} title="Движок ввода">
+        <EnginePanel />
+      </Section>
+      <Section n={2} title="Профиль">
         <div className="stats">
           <div><b>{profile.name}</b><span>профиль</span></div>
           <div><b>{profile.layers.length}</b><span>слоёв</span></div>
@@ -24,7 +28,7 @@ export default function Dashboard() {
           <div><b>{bindings}</b><span>привязок</span></div>
         </div>
       </Section>
-      <Section n={2} title="Стек слоёв">
+      <Section n={3} title="Стек слоёв">
         <div className="stack">
           {sorted.map((l) => (
             <div className="layer" key={l.id} onClick={() => { useStore.getState().setEditLayer(l.id); setPage("profiles"); }}>
@@ -36,17 +40,17 @@ export default function Dashboard() {
         </div>
         <p className="muted small">Верхний слой побеждает. Цвет слоя: серый база, жёлтый программа, голубой режим, фиолетовый ручной.</p>
       </Section>
-      <Section n={3} title={`Готовность функций: ${working} из ${features.length}`}>
+      <Section n={4} title={`Готовность функций: ${working} из ${features.length}`}>
         <div className="cells">
           {features.map((f) => (
             <div key={f.id} className={"cell" + (f.stage <= stage ? " on" : "")} title={`${f.title}: ${f.stage <= stage ? "работает" : "этап " + f.stage}`} />
           ))}
         </div>
-        <p className="muted small">Сейчас этап {stage} из 9. Функции, которым нужен перехват ввода, включатся на этапах 4–5.</p>
+        <p className="muted small">Сейчас этап {stage} из 9. Остальные функции включатся на этапах 5–7.</p>
       </Section>
-      <Section n={4} title="Устройства">
+      <Section n={5} title="Устройства">
         <DeviceList />
-        <p className="muted small">Возможности показывают, что технически можно делать с устройством. Часть из них включится на этапах 4–5. DPI, опрос и подсветка недоступны, пока не проверен протокол конкретной модели.</p>
+        <p className="muted small">Возможности показывают, что технически можно делать с устройством. Часть из них включится на этапе 5. DPI, опрос и подсветка недоступны, пока не проверен протокол конкретной модели.</p>
       </Section>
     </>
   );

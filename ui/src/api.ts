@@ -118,3 +118,19 @@ export const resolveInput = (profile: Profile, ctx: ContextDto, input: string, g
 export const listDevices = () => invoke<Passport[]>("list_devices");
 export const probeDevice = (vendorId: number, productId: number) =>
   invoke<ProbeReport>("probe_device", { vendorId, productId });
+
+export type FairPlayMode = "active" | "passive";
+export interface EngineStatus {
+  supported: boolean;
+  enabled: boolean;
+  mode: FairPlayMode;
+  hooks_active: boolean;
+  process: string | null;
+  window_title: string | null;
+  active_layers: string[];
+  panic: boolean;
+  error: string | null;
+}
+export const engineStatus = () => invoke<EngineStatus>("engine_status");
+export const engineEnable = (enabled: boolean) => invoke<EngineStatus>("engine_enable", { enabled });
+export const engineSetMode = (mode: FairPlayMode) => invoke<EngineStatus>("engine_set_mode", { mode });

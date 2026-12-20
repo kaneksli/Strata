@@ -5,6 +5,7 @@ pub mod engine;
 pub mod error;
 pub mod features;
 pub mod model;
+pub mod runtime;
 pub mod storage;
 pub mod templates;
 

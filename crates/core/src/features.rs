@@ -48,7 +48,7 @@ macro_rules! f {
 }
 
 /// Текущий этап разработки. Функции с `stage` не больше этого значения работают целиком.
-pub const CURRENT_STAGE: u8 = 3;
+pub const CURRENT_STAGE: u8 = 4;
 
 pub const FEATURES: &[Feature] = &[
     f!("context_layers", "Context Layers",
@@ -104,7 +104,7 @@ pub const FEATURES: &[Feature] = &[
        Advanced, Both, 6, false),
     f!("per_device_remap", "Per-device Remap",
        "Вторая клавиатура или цифровой блок работает как макропад. Различие устройств идёт через Raw Input, но Windows не умеет подавлять клавишу для одного устройства, поэтому функция зависит от хуков и может быть нестабильной.",
-       Experimental, Keyboard, 4, false),
+       Experimental, Keyboard, 5, false),
     f!("openrgb_bridge", "OpenRGB Bridge",
        "Необязательное подключение к OpenRGB для устройств, подсветку которых иначе не включить.",
        Experimental, Both, 5, true),

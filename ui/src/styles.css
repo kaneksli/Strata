@@ -146,3 +146,11 @@ input[type="range"] { accent-color: #fff; width: 240px; }
 .iface { font-family: var(--mono); margin-right: 14px; white-space: nowrap; }
 .report { margin-top: 12px; }
 .report pre { margin: 8px 0 0; padding: 12px 14px; max-height: 320px; overflow: auto; background: #0e0e10; border: 1px solid var(--line2); border-radius: 6px; font: 12px/1.5 var(--mono); color: #c9c9d0; white-space: pre-wrap; word-break: break-all; user-select: text; }
+
+/* Движок */
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 10px; vertical-align: 1px; background: var(--dim); }
+.dot.ok { background: var(--ok); box-shadow: 0 0 0 3px #5fd68a22; }
+.dot.bad { background: var(--bad); }
+.engine-head { align-items: center; margin-bottom: 10px; }
+.status b { font-size: 16px; }
+.engine-line { margin-bottom: 6px; }

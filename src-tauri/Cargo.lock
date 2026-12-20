@@ -2589,6 +2589,7 @@ dependencies = [
  "strata-core",
  "strata-devices",
  "strata-hid",
+ "strata-platform",
  "tauri",
  "tauri-build",
 ]
@@ -2616,6 +2617,15 @@ dependencies = [
  "hidapi",
  "strata-devices",
  "thiserror 1.0.69",
+]
+
+[[package]]
+name = "strata-platform"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "strata-core",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

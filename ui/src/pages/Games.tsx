@@ -67,7 +67,7 @@ export default function GamesPage() {
             </div>
           );
         })}
-        <p className="muted small">Автоматическое определение запущенной игры включится вместе со слежением за окнами (этап 4).</p>
+        <p className="muted small">Привязки по процессу работают, когда включён движок ввода (панель): он следит за активным окном и включает нужный слой.</p>
       </Section>
       <Section n={3} title="Возможности центра">
         <FeatureRows ids={["game_modes", "fair_play_shield", "flight_recorder", "radial_overlay"]} />

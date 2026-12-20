@@ -14,12 +14,14 @@ use strata_core::storage;
 use strata_core::templates::{self, ModeInfo};
 use strata_devices::{default_registry, descriptor, passport, LogicalDevice, Passport};
 use strata_hid::HidService;
+use strata_platform::{EngineStatus, FairPlayMode, PlatformEngine};
 use tauri::{Emitter, Manager};
 
 /// Служба HID может не запуститься (например, нет доступа к подсистеме HID).
 /// Тогда остальное приложение работает, а команды устройств возвращают причину.
 struct AppState {
     hid: Result<HidService, String>,
+    engine: PlatformEngine,
 }
 
 fn passports(devs: &[LogicalDevice]) -> Vec<Passport> {
@@ -74,9 +76,39 @@ fn load_profile(app: tauri::AppHandle) -> Result<Profile, String> {
     }
 }
 
+/// Сохранение сразу применяет профиль в движке.
 #[tauri::command]
-fn save_profile(app: tauri::AppHandle, profile: Profile) -> Result<(), String> {
-    storage::save(&profile, &profile_path(&app)?).map_err(|e| e.to_string())
+fn save_profile(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, AppState>,
+    profile: Profile,
+) -> Result<(), String> {
+    storage::save(&profile, &profile_path(&app)?).map_err(|e| e.to_string())?;
+    state.engine.set_profile(profile);
+    Ok(())
+}
+
+#[tauri::command]
+fn engine_status(state: tauri::State<'_, AppState>) -> EngineStatus {
+    state.engine.status()
+}
+
+#[tauri::command]
+fn engine_enable(
+    state: tauri::State<'_, AppState>,
+    enabled: bool,
+) -> Result<EngineStatus, String> {
+    state.engine.set_enabled(enabled)?;
+    Ok(state.engine.status())
+}
+
+#[tauri::command]
+fn engine_set_mode(
+    state: tauri::State<'_, AppState>,
+    mode: FairPlayMode,
+) -> Result<EngineStatus, String> {
+    state.engine.set_mode(mode)?;
+    Ok(state.engine.status())
 }
 
 #[tauri::command]
@@ -224,7 +256,17 @@ fn main() {
                 let _ = handle.emit("devices-changed", passports(devs));
             })
             .map_err(|e| e.to_string());
-            app.manage(AppState { hid });
+            // Движок стартует выключенным: перехват ввода включает сам пользователь.
+            let profile = profile_path(app.handle())
+                .ok()
+                .filter(|p| p.exists())
+                .and_then(|p| storage::load(&p).ok())
+                .unwrap_or_else(|| Profile::new("Основной"));
+            let handle = app.handle().clone();
+            let engine = PlatformEngine::new(profile, move |status| {
+                let _ = handle.emit("engine-status", status);
+            });
+            app.manage(AppState { hid, engine });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -235,10 +277,19 @@ fn main() {
             list_modes,
             load_profile,
             save_profile,
+            engine_status,
+            engine_enable,
+            engine_set_mode,
             add_mode_template,
             preview_layers,
             resolve_input
         ])
-        .run(tauri::generate_context!())
-        .expect("не удалось запустить STRATA");
+        .build(tauri::generate_context!())
+        .expect("не удалось собрать приложение STRATA")
+        .run(|app, event| {
+            // При выходе отпускаем клавиши и возвращаем настройки указателя.
+            if let tauri::RunEvent::Exit = event {
+                let _ = app.state::<AppState>().engine.set_enabled(false);
+            }
+        });
 }

@@ -26,7 +26,7 @@ export default function KeyboardPage() {
       </Section>
       <Section n={2} title="Схема">
         <KeyboardSvg selected={sel} onSelect={selectInput} here={here} elsewhere={elsewhere} color={layerColor(profile, layer.id)} />
-        <p className="muted small">Заполненная точка: клавиша переназначена в этом слое. Пустая: в другом слое. Подсветка нажатий в реальном времени появится вместе с чтением ввода (этап 4).</p>
+        <p className="muted small">Заполненная точка: клавиша переназначена в этом слое. Пустая: в другом слое. Подсветка нажатий в реальном времени появится позже.</p>
       </Section>
       <Section n={3} title="Привязка">
         {sel ? <BindingEditor input={sel} /> : <p className="muted">Выберите клавишу на схеме.</p>}

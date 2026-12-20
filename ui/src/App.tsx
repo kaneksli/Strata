@@ -30,7 +30,7 @@ const PAGES: Record<PageId, () => JSX.Element> = {
 };
 
 export default function App() {
-  const { page, setPage, profile, dirty, saving, error, info, init, save } = useStore();
+  const { page, setPage, profile, dirty, saving, error, info, engine, init, save } = useStore();
 
   useEffect(() => {
     void init();
@@ -62,6 +62,10 @@ export default function App() {
           ))}
         </nav>
         <div className="foot">
+          <div className="mono small muted engine-line">
+            <i className={"dot " + (engine?.panic ? "bad" : engine?.enabled ? "ok" : "off")} />
+            {engine?.panic ? "движок отключён аварийно" : engine?.enabled ? "движок включён" : "движок выключен"}
+          </div>
           <div className="mono small muted">этап {info?.stage ?? "?"} из 9 · v{info?.version ?? ""}</div>
         </div>
       </aside>

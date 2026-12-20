@@ -14,6 +14,7 @@ serde = { version = "1", features = ["derive"] }
 strata-core = { path = "../crates/core" }
 strata-devices = { path = "../crates/devices" }
 strata-hid = { path = "../crates/hid" }
+strata-platform = { path = "../crates/platform" }
 
 # Отдельный workspace: оболочка собирается на Windows в CI вместе с интерфейсом,
 # а ядро тестируется независимо и быстро.
