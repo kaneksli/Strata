@@ -32,6 +32,7 @@ impl From<hidapi::HidError> for HidError {
 enum Request {
     Scan(Sender<Result<Vec<LogicalDevice>, HidError>>),
     Descriptor(String, Sender<Result<Vec<u8>, HidError>>),
+    Write(String, Vec<u8>, Sender<Result<usize, HidError>>),
 }
 
 /// Дескриптор не должен быть больше этого размера (в HID он ограничен 64 КБ,
@@ -63,6 +64,12 @@ fn descriptor(api: &HidApi, path: &str) -> Result<Vec<u8>, HidError> {
     let n = dev.get_report_descriptor(&mut buf)?;
     buf.truncate(n);
     Ok(buf)
+}
+
+fn write_report(api: &HidApi, path: &str, data: &[u8]) -> Result<usize, HidError> {
+    let c = CString::new(path).map_err(|_| HidError::BadPath)?;
+    let dev = api.open_path(&c)?;
+    Ok(dev.write(data)?)
 }
 
 /// Дескриптор в виде «05 01 09 06 …» для копирования в отчёт.
@@ -123,6 +130,9 @@ impl HidService {
                         Ok(Request::Descriptor(path, reply)) => {
                             let _ = reply.send(descriptor(&api, &path));
                         }
+                        Ok(Request::Write(path, data, reply)) => {
+                            let _ = reply.send(write_report(&api, &path, &data));
+                        }
                         Err(RecvTimeoutError::Timeout) => poll_now(&mut api, &mut known),
                         Err(RecvTimeoutError::Disconnected) => break,
                     }
@@ -139,6 +149,16 @@ impl HidService {
         let (r_tx, r_rx) = mpsc::channel();
         self.tx
             .send(Request::Scan(r_tx))
+            .map_err(|_| HidError::Stopped)?;
+        r_rx.recv().map_err(|_| HidError::Stopped)?
+    }
+
+    /// Отправляет output-отчёт (первый байт: Report ID). Используется только
+    /// для явно разрешённых команд, например подсветки по просьбе пользователя.
+    pub fn write_report(&self, path: &str, data: &[u8]) -> Result<usize, HidError> {
+        let (r_tx, r_rx) = mpsc::channel();
+        self.tx
+            .send(Request::Write(path.to_owned(), data.to_vec(), r_tx))
             .map_err(|_| HidError::Stopped)?;
         r_rx.recv().map_err(|_| HidError::Stopped)?
     }

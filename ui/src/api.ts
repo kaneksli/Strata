@@ -78,6 +78,7 @@ export interface CapabilityEntry {
   id: string;
   title: string;
   available: boolean;
+  experimental: boolean;
   reason: string | null;
 }
 export interface InterfaceSummary {
@@ -134,3 +135,21 @@ export interface EngineStatus {
 export const engineStatus = () => invoke<EngineStatus>("engine_status");
 export const engineEnable = (enabled: boolean) => invoke<EngineStatus>("engine_enable", { enabled });
 export const engineSetMode = (mode: FairPlayMode) => invoke<EngineStatus>("engine_set_mode", { mode });
+
+export type LightingEffect = "static" | "breathe" | "wave" | "neon" | "snake" | "reactive" | "aurora" | "ripple";
+export interface Rgb {
+  r: number;
+  g: number;
+  b: number;
+}
+export interface LightingRequest {
+  effect: LightingEffect;
+  brightness: number;
+  speed: number;
+  direction: number;
+  full_color: boolean;
+  color: Rgb;
+  background: Rgb;
+}
+export const setLighting = (vendorId: number, productId: number, request: LightingRequest) =>
+  invoke<void>("set_lighting", { vendorId, productId, request });

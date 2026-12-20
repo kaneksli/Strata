@@ -6,6 +6,7 @@ use crate::capability::CapabilityEntry;
 use crate::descriptor::role;
 use crate::group::LogicalDevice;
 use crate::info::DeviceKind;
+use crate::lighting;
 use serde::Serialize;
 
 #[derive(Debug, Clone, Serialize)]
@@ -62,6 +63,20 @@ pub fn passport(reg: &Registry, dev: &LogicalDevice) -> Passport {
             path: i.path.clone(),
         })
         .collect();
+    let mut capabilities: Vec<CapabilityEntry> = adapter
+        .map(|a| a.capabilities(info).entries())
+        .unwrap_or_default();
+    if lighting::supported(info, &dev.interfaces) {
+        if let Some(c) = capabilities.iter_mut().find(|c| c.title == "Подсветка") {
+            c.available = true;
+            c.experimental = true;
+            c.reason = Some(
+                "Команды взяты из публичного разбора протокола для клавиатур с тем же USB ID. \
+                 На вашей модели не проверялись."
+                    .into(),
+            );
+        }
+    }
     interfaces.sort_by_key(|i| (i.interface_number.unwrap_or(u8::MAX), i.usage_page, i.usage));
     Passport {
         id: format!("{:04X}:{:04X}", info.vendor_id, info.product_id),
@@ -72,9 +87,7 @@ pub fn passport(reg: &Registry, dev: &LogicalDevice) -> Passport {
         manufacturer: info.manufacturer.clone(),
         product: info.product.clone(),
         adapter: adapter.map(|a| a.id().to_owned()).unwrap_or_default(),
-        capabilities: adapter
-            .map(|a| a.capabilities(info).entries())
-            .unwrap_or_default(),
+        capabilities,
         interfaces,
     }
 }
@@ -114,6 +127,30 @@ mod tests {
         assert!(p.interfaces.iter().any(|i| i.role == "Вендорский канал"));
         let dpi = p.capabilities.iter().find(|c| c.title == "DPI").unwrap();
         assert!(!dpi.available && dpi.reason.is_some());
+    }
+
+    #[test]
+    fn owner_keyboard_gets_experimental_lighting() {
+        let devs = group(vec![
+            iface(0x0416, 0xB23C, 0, 1, 6),
+            iface(0x0416, 0xB23C, 2, 0xFF1B, 0x91),
+        ]);
+        let p = passport(&default_registry(), &devs[0]);
+        let l = p
+            .capabilities
+            .iter()
+            .find(|c| c.title == "Подсветка")
+            .unwrap();
+        assert!(l.available && l.experimental);
+        // Без вендорского канала подсветка остаётся недоступной.
+        let devs = group(vec![iface(0x0416, 0xB23C, 0, 1, 6)]);
+        let p = passport(&default_registry(), &devs[0]);
+        let l = p
+            .capabilities
+            .iter()
+            .find(|c| c.title == "Подсветка")
+            .unwrap();
+        assert!(!l.available);
     }
 
     #[test]

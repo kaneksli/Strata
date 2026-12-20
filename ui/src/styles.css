@@ -154,3 +154,9 @@ input[type="range"] { accent-color: #fff; width: 240px; }
 .engine-head { align-items: center; margin-bottom: 10px; }
 .status b { font-size: 16px; }
 .engine-line { margin-bottom: 6px; }
+
+/* Подсветка */
+.lighting { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line2); }
+.lighting h4 { margin: 0 0 6px; font-size: 13px; }
+input[type="color"] { width: 44px; height: 30px; padding: 2px; background: #131315; border: 1px solid var(--line2); border-radius: 6px; cursor: pointer; }
+.cap .tag { margin: 0 0 0 8px; }

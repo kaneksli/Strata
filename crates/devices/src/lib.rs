@@ -9,6 +9,7 @@ pub mod descriptor;
 pub mod diff;
 pub mod group;
 pub mod info;
+pub mod lighting;
 pub mod passport;
 
 pub use adapter::{default_registry, DeviceAdapter, Registry};

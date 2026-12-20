@@ -1,9 +1,10 @@
 import { useState } from "react";
 import * as api from "../api";
 import type { Passport, ProbeReport } from "../api";
+import { LightingPanel } from "./LightingPanel";
 import { useStore } from "../store";
 
-function Device({ d }: { d: Passport }) {
+function Device({ d, withLighting }: { d: Passport; withLighting: boolean }) {
   const [report, setReport] = useState<ProbeReport | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -29,6 +30,7 @@ function Device({ d }: { d: Passport }) {
   };
 
   const reasons = [...new Set(d.capabilities.filter((c) => !c.available && c.reason).map((c) => c.reason!))];
+  const lighting = d.capabilities.some((c) => c.id === "lighting" && c.available && c.experimental);
 
   return (
     <div className="device">
@@ -48,6 +50,7 @@ function Device({ d }: { d: Passport }) {
           <div key={c.id} className={"cap" + (c.available ? " on" : "")}>
             <i />
             {c.title}
+            {c.experimental && <span className="tag">ЭКСПЕРИМЕНТ</span>}
           </div>
         ))}
       </div>
@@ -63,6 +66,7 @@ function Device({ d }: { d: Passport }) {
         ))}
       </div>
       {err && <p className="err">{err}</p>}
+      {withLighting && lighting && <LightingPanel d={d} />}
       {report && (
         <div className="report">
           <div className="between">
@@ -77,7 +81,7 @@ function Device({ d }: { d: Passport }) {
 }
 
 /** Паспорта подключённых устройств. Обновляются при подключении и отключении. */
-export function DeviceList({ kind }: { kind?: "keyboard" | "mouse" }) {
+export function DeviceList({ kind, withLighting = false }: { kind?: "keyboard" | "mouse"; withLighting?: boolean }) {
   const devices = useStore((s) => s.devices);
   const error = useStore((s) => s.devicesError);
   const list = kind ? devices.filter((d) => d.kind === kind) : devices;
@@ -86,7 +90,7 @@ export function DeviceList({ kind }: { kind?: "keyboard" | "mouse" }) {
   return (
     <div>
       {list.map((d) => (
-        <Device key={d.id} d={d} />
+        <Device key={d.id} d={d} withLighting={withLighting} />
       ))}
     </div>
   );

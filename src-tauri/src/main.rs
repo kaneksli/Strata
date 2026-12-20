@@ -12,6 +12,8 @@ use strata_core::features::{self, Feature};
 use strata_core::model::*;
 use strata_core::storage;
 use strata_core::templates::{self, ModeInfo};
+use strata_devices::descriptor::ReportKind;
+use strata_devices::lighting::{self, LightingRequest};
 use strata_devices::{default_registry, descriptor, passport, LogicalDevice, Passport};
 use strata_hid::HidService;
 use strata_platform::{EngineStatus, FairPlayMode, PlatformEngine};
@@ -247,6 +249,51 @@ fn probe_device(
     })
 }
 
+/// ЭКСПЕРИМЕНТАЛЬНО: задаёт эффект подсветки клавиатуры. Перед отправкой
+/// сверяет USB ID, наличие вендорского канала и структуру его отчётов.
+#[tauri::command]
+fn set_lighting(
+    state: tauri::State<'_, AppState>,
+    vendor_id: u16,
+    product_id: u16,
+    request: LightingRequest,
+) -> Result<(), String> {
+    let svc = hid(&state)?;
+    let devs = svc.devices().map_err(|e| e.to_string())?;
+    let dev = devs
+        .iter()
+        .find(|d| d.info.vendor_id == vendor_id && d.info.product_id == product_id)
+        .ok_or("Устройство не найдено: возможно, оно отключено")?;
+    if !lighting::supported(&dev.info, &dev.interfaces) {
+        return Err("Для этого устройства подсветка не поддерживается".into());
+    }
+    let path = dev
+        .interfaces
+        .iter()
+        .find(|i| i.usage_page == lighting::VENDOR_PAGE && i.usage == lighting::VENDOR_USAGE)
+        .and_then(|i| i.path.as_deref())
+        .ok_or("Путь вендорского канала недоступен")?;
+
+    // Сверяем реальную структуру канала с ожидаемой, прежде чем что-то отправлять.
+    let desc = svc.report_descriptor(path).map_err(|e| e.to_string())?;
+    let expected = (lighting::REPORT_LEN - 1) as u32;
+    let matches = descriptor::parse(&desc).collections.iter().any(|c| {
+        c.usage_page == lighting::VENDOR_PAGE
+            && c.reports.iter().any(|r| {
+                r.kind == ReportKind::Output
+                    && r.report_id == lighting::REPORT_ID
+                    && r.bytes() == expected
+            })
+    });
+    if !matches {
+        return Err("Структура канала не совпадает с ожидаемой. Команда не отправлена, чтобы не испортить настройки клавиатуры.".into());
+    }
+
+    let report = lighting::effect_report(&request)?;
+    svc.write_report(path, &report).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
@@ -273,6 +320,7 @@ fn main() {
             app_info,
             list_devices,
             probe_device,
+            set_lighting,
             list_features,
             list_modes,
             load_profile,

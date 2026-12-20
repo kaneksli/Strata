@@ -32,7 +32,7 @@ export default function KeyboardPage() {
         {sel ? <BindingEditor input={sel} /> : <p className="muted">Выберите клавишу на схеме.</p>}
       </Section>
       <Section n={4} title="Подключённое устройство">
-        <DeviceList kind="keyboard" />
+        <DeviceList kind="keyboard" withLighting />
       </Section>
       <Section n={5} title="Функции клавиатуры">
         <FeatureRows ids={["key_behaviors", "per_device_remap", "ergo_radar", "layer_glow"]} />

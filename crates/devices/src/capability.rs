@@ -47,6 +47,8 @@ pub struct CapabilityEntry {
     pub id: Capability,
     pub title: &'static str,
     pub available: bool,
+    /// Работает, но протокол не проверен именно на этой модели.
+    pub experimental: bool,
     pub reason: Option<String>,
 }
 
@@ -58,6 +60,7 @@ impl Capabilities {
                 id: *c,
                 title: c.title(),
                 available: matches!(s, CapabilityState::Available),
+                experimental: false,
                 reason: match s {
                     CapabilityState::Unavailable(r) => Some(r.clone()),
                     CapabilityState::Available => None,
