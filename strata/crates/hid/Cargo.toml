@@ -1,0 +1,21 @@
+[package]
+name = "strata-hid"
+description = "Перечисление HID-устройств и чтение дескрипторов отчётов (только чтение)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version = "1.80"
+
+[dependencies]
+strata-devices = { path = "../devices" }
+thiserror.workspace = true
+
+# На Windows используем чистую Rust-реализацию (без C-библиотеки). Она умеет
+# открывать системные клавиатуры и мыши без прав на чтение/запись, чего
+# достаточно, чтобы получить дескриптор отчётов.
+[target.'cfg(windows)'.dependencies]
+hidapi = { version = "2", default-features = false, features = ["windows-native"] }
+
+# На остальных платформах крейт нужен только для разработки и тестов.
+[target.'cfg(not(windows))'.dependencies]
+hidapi = "2"

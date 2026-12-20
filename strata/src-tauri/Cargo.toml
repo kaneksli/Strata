@@ -1,0 +1,27 @@
+[package]
+name = "strata-app"
+description = "STRATA: приложение для клавиатуры и мыши"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+strata-core = { path = "../crates/core" }
+strata-devices = { path = "../crates/devices" }
+strata-hid = { path = "../crates/hid" }
+strata-platform = { path = "../crates/platform" }
+
+# Отдельный workspace: оболочка собирается на Windows в CI вместе с интерфейсом,
+# а ядро тестируется независимо и быстро.
+[workspace]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

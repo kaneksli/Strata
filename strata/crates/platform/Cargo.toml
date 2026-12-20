@@ -1,0 +1,20 @@
+[package]
+name = "strata-platform"
+description = "Платформенный слой STRATA: перехват ввода, внедрение нажатий, слежение за окном, указатель"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version = "1.80"
+
+[dependencies]
+serde.workspace = true
+strata-core = { path = "../core" }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Threading",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_WindowsAndMessaging",
+] }
